@@ -14,7 +14,7 @@ public class SearchExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.leparisien.fr");
+        String query = "query=" + enc("https://www.leparisien.fr/economie/");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/leparisien/search?" + query))

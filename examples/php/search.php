@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php search.php
 
 $params = http_build_query([
-    'query' => 'https://www.leparisien.fr',
+    'query' => 'https://www.leparisien.fr/economie/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/leparisien/search?' . $params);

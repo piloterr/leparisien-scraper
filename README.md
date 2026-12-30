@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Le Parisien Scraper API by Piloterr – scrape Le Parisien data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=leparisien-scraper"><img src="images/banner.png" alt="Le Parisien Scraper API by Piloterr – scrape Le Parisien data as JSON" width="100%"></a>
 </p>
 
 # Le Parisien Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Le Parisien Scraper API** lets you extract public data from Le Parisien as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Le Parisien Article API** — Read one Le Parisien story: headline, byline, timestamps, and paragraphs.
-- **Le Parisien Search API** — List Le Parisien stories from the front page or a keyword.
+- **Le Parisien Article API** — Read a Le Parisien article from its URL: headline, byline, dates, section, image and paragraphs, for press monitoring or French text analysis.
+- **Le Parisien Search API** — Get Le Parisien story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow French news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Le Parisien Article API](#le-parisien-article-api) | `/v2/leparisien/article` | 100 | Read one Le Parisien story |
-| [Le Parisien Search API](#le-parisien-search-api) | `/v2/leparisien/search` | 100 | List Le Parisien stories from the front page or a keyword. |
+| [Le Parisien Article API](#le-parisien-article-api) | `/v2/leparisien/article` | 100 | Read a Le Parisien article from its URL |
+| [Le Parisien Search API](#le-parisien-search-api) | `/v2/leparisien/search` | 100 | Get Le Parisien story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow French news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Le Parisien Article API
 
-Read one Le Parisien story: headline, byline, timestamps, and paragraphs.
+Read a Le Parisien article from its URL: headline, byline, dates, section, image and paragraphs, for press monitoring or French text analysis.
 
 `GET | POST https://api.piloterr.com/v2/leparisien/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Le Parisien story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Le Parisien article URL. |
+| `query` | string | ✅ | URL of an article on leparisien.fr, such as a url returned by Le Parisien Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/leparisien/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.leparisien.fr/elections/presidentielle/capitalisme-algorithmique-attaques-contre-melenchon-proportionnelle-ce-quil-faut-retenir-du-premier-grand-meeting-de-raphael-glucksmann-06-12-2026-HCNICXIUERESTI2SLLJWJ7FA4U.php",
+        "query": "https://www.leparisien.fr/economie/paracetamol-made-in-france-letat-devoile-la-date-de-la-relocalisation-effective-de-la-production-28-12-2026-4FK3IWEFR5EXJIO7RKY7L7ZHSA.php",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type LeParisienArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.leparisien.fr/elections/presidentielle/capitalisme-algorithmique-attaques-contre-melenchon-proportionnelle-ce-quil-faut-retenir-du-premier-grand-meeting-de-raphael-glucksmann-06-12-2026-HCNICXIUERESTI2SLLJWJ7FA4U.php",
+  "query": "https://www.leparisien.fr/economie/paracetamol-made-in-france-letat-devoile-la-date-de-la-relocalisation-effective-de-la-production-28-12-2026-4FK3IWEFR5EXJIO7RKY7L7ZHSA.php",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/leparisien/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/leparisien/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.leparisien.fr/elections/presidentielle/capitalisme-algorithmique-attaques-contre-melenchon-proportionnelle-ce-quil-faut-retenir-du-premier-grand-meeting-de-raphael-glucksmann-06-12-2026-HCNICXIUERESTI2SLLJWJ7FA4U.php"}
+{"query": "https://www.leparisien.fr/economie/paracetamol-made-in-france-letat-devoile-la-date-de-la-relocalisation-effective-de-la-production-28-12-2026-4FK3IWEFR5EXJIO7RKY7L7ZHSA.php"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.leparisien.fr/elections/presidentielle/capitalisme-algorithmique-attaques-contre-melenchon-proportionnelle-ce-quil-faut-reten…",
-  "title": "« Capitalisme algorithmique », attaques contre Mélenchon, proportionnelle… Ce qu’il faut retenir du premier grand meeting de Raphaël Gluc…",
+  "url": "https://www.leparisien.fr/economie/paracetamol-made-in-france-letat-devoile-la-date-de-la-relocalisation-effective-de-la-production-28-12…",
+  "title": "Paracétamol made in France : l’État dévoile la date de la relocalisation effective de la production",
   "authors": [
     "example"
   ],
-  "section": "politique",
-  "image_url": "https://www.leparisien.fr/resizer/UEu9MGDM1-ErWMkKugnMwvTp7pQ=/1600x900/filters:strip_icc()/cloudfront-eu-central-1.images.arcpublishing.…",
+  "section": "societe",
+  "image_url": "https://www.leparisien.fr/resizer/Mt8TFfZmOOUm7xRr-tHpW3Ki8H4=/1600x900/filters:strip_icc()/cloudfront-eu-central-1.images.arcpublishing.…",
   "paragraphs": [
-    "Le candidat PS-Place publique à l’élection présidentielle a tenu ce dimanche son premier grand meeting de campagne à La Villette. Il a dé…",
-    "Crédité d’environ 10 % dans les sondages, le candidat socialiste à l’élection présidentielle de 2027 jouait gros ce dimanche à La Villett…"
+    "INFO LE PARISIEN. Le ministre de l’Industrie a signé un accord avec les entreprises qui vont produire ce principe actif en France à parti…",
+    "Cette fois, c’est la bonne. Annoncée dès 2020, après des tensions en pharmacie sur les stocks de paracétamol pendant la pandémie de Covid…"
   ],
-  "description": "Le candidat PS-Place publique à l’élection présidentielle a tenu ce dimanche son premier grand meeting de campagne à La Villette. Il a dé…",
-  "published_at": "2026-12-06T18:24:21+01:00"
+  "updated_at": "2026-12-28T08:15:00+01:00",
+  "description": "INFO LE PARISIEN. Le ministre de l’Industrie a signé un accord avec les entreprises qui vont produire ce principe actif en France à parti…",
+  "published_at": "2026-12-28T08:15:00+01:00"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names credited on the article. |
+| `section` | string | Section identifier of the article, such as societe. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the page in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Standfirst published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Le Parisien Search API
 
-List Le Parisien stories from the front page or a keyword.
+Get Le Parisien story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow French news.
 
 `GET | POST https://api.piloterr.com/v2/leparisien/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List Le Parisien stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Le Parisien URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A keyword matched against front page headlines, or the URL of a page on leparisien.fr. Leave empty for the front page. |
+| `page` | number | — | Page number, starting at 1, with 20 links per page. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/leparisien/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.leparisien.fr",
+        "query": "https://www.leparisien.fr/economie/",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type LeParisienSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type LeParisienSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.leparisien.fr",
+  "query": "https://www.leparisien.fr/economie/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/leparisien/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/leparisien/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.leparisien.fr"}
+{"query": "https://www.leparisien.fr/economie/"}
 ```
 </details>
 
@@ -239,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.leparisien.fr/elections/presidentielle/capitalisme-algorithmique-attaques-contre-melenchon-proportionnelle-ce-quil-faut-reten…",
-      "title": "« Capitalisme algorithmique », attaques contre Mélenchon, proportionnelle… Ce qu’il faut retenir du premier grand meeting de Raphaël Gluc…",
-      "image_url": "https://www.leparisien.fr/resizer/UEu9MGDM1-ErWMkKugnMwvTp7pQ=/1600x900/filters:strip_icc()/cloudfront-eu-central-1.images.arcpublishing.…"
+      "url": "https://www.leparisien.fr/pas-de-calais-62/elles-nont-rien-a-envier-a-celles-de-bretagne-les-premieres-huitres-de-la-cote-dopale-debarque…",
+      "title": "« Elles n’ont rien à envier à celles de Bretagne ! » : les premières huîtres de la Côte d’Opale débarquent sur les tables de fêtes à 14h13"
+    },
+    {
+      "url": "https://www.leparisien.fr/seine-et-marne-77/les-adoptions-ont-baisse-de-moitie-en-seine-et-marne-la-detresse-du-refuge-30-millions-damis-…",
+      "title": "« Les adoptions ont baissé de moitié » : en Seine-et-Marne, la détresse du refuge 30 Millions d’Amis à 12h13"
     }
   ],
   "pagination": {
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story links, each with title, url and, when the link carries a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Le Parisien plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Le Parisien plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/leparisien/article` **100**, `/v2/leparisien/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/leparisien/article` **100**, `/v2/leparisien/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper) for plans.
 
 ### What data does the Le Parisien API return?
 
-Each endpoint returns structured JSON: **Le Parisien Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Le Parisien Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Le Parisien Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Le Parisien Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Le Parisien results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=leparisien-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=leparisien-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=leparisien-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Le Parisien is a trademark of its respective owner. This repository is not affiliated with or endorsed by Le Parisien. Examples are released under the MIT license.</sub>
